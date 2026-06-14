@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Energy & Carbon Calculator</title>
+    <style>
+          
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-image: url("image.jpeg"); /* make sure this file is in the same folder as your CSS */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 20px;
+    color: #1f2937;
+    margin: 0;
+}
+
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #e0e7ff;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .box {
+            display: none;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #startBox {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        #startBox p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1f2937;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .section-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input:hover, select:hover {
+            border-color: #9ca3af;
+        }
+
+        .dual-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.6);
+        }
+
+        /* Fuel Section Specific Styles */
+        .vehicle-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .vehicle-selector label {
+            margin: 0;
+        }
+
+        .vehicle-selector select {
+            width: 200px;
+        }
+
+        .fuel-table {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .fuel-header {
+            display: grid;
+            grid-template-columns: 1.5fr 1.5fr 1.5fr 0.8fr;
+            gap: 15px;
+            padding: 12px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .fuel-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1.5fr 1.5fr 0.8fr;
+            gap: 15px;
+            padding: 15px 12px;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .fuel-row:last-child {
+            border-bottom: none;
+        }
+
+        .fuel-row button {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            background: #ef4444;
+            box-shadow: none;
+        }
+
+        .fuel-row button:hover {
+            background: #dc2626;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #9ca3af;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Results Section */
+        #summary {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        #summary b {
+            color: #0c4a6e;
+            font-weight: 700;
+        }
+
+        .breakdown-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .breakdown-section h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .breakdown-item {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .breakdown-item span {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .breakdown-item .value {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        #advice {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        #advice b {
+            color: #92400e;
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        #advice ul {
+            margin-left: 20px;
+            color: #78350f;
+        }
+
+        #advice li {
+            margin: 8px 0;
+        }
+
+        #sustainability {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f9fafb;
+        }
+
+        #circleScore {
+            display: block;
+            margin: 30px auto;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            cursor: help;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .box {
+                padding: 25px;
+            }
+
+            .section-content {
+                grid-template-columns: 1fr;
+            }
+
+            .fuel-header, .fuel-row {
+                grid-template-columns: 1fr 1fr 1fr 0.6fr;
+                gap: 8px;
+                font-size: 0.85rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+       <h1 style="text-align:center; margin-bottom:10px;">Family Energy & Carbon Calculator</h1>
+<p class="subtitle" style="text-align:center; font-size:1.1em; margin-bottom:30px; color:#555;">
+    Small acts, when multiplied by millions of people, can transform the world.
+</p>
+
+<!-- Start Box -->
+<div class="box" id="startBox" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; max-width:600px; margin:50px auto; padding:40px 30px;">
+    <p style="font-size:1.1em; margin-bottom:30px;">
+        Track your household's energy consumption, calculate your carbon footprint, and discover personalized ways to live more sustainably.
+    </p>
+    <button onclick="showSection('electricityBox')" style="padding:12px 25px; font-size:16px;">Start Calculation</button>
+</div>
+
+        <!-- Electricity Usage Box -->
+        <div class="box" id="electricityBox">
+            <h2> Electricity Usage</h2>
+            <div class="section-content">
+                <div class="input-group">
+                    <label>Family Members</label>
+                    <input type="number" id="members" placeholder="e.g., 4" min="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Fans (count)</label>
+                    <div class="dual-input">
+                        <input type="number" id="fans" placeholder="Count" min="0">
+                        <select id="fansYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>LED Lights (count)</label>
+                    <div class="dual-input">
+                        <input type="number" id="led" placeholder="Count" min="0">
+                        <select id="ledYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Non-LED Lights (count)</label>
+                    <div class="dual-input">
+                        <input type="number" id="nonled" placeholder="Count" min="0">
+                        <select id="nonledYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Refrigerator (hours/day)</label>
+                    <div class="dual-input">
+                        <input type="number" id="fridge" placeholder="Hours" min="0" max="24">
+                        <select id="fridgeYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Air Conditioner (hours/day)</label>
+                    <div class="dual-input">
+                        <input type="number" id="ac" placeholder="Hours" min="0" max="24">
+                        <select id="acYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Television (hours/day)</label>
+                    <div class="dual-input">
+                        <input type="number" id="tv" placeholder="Hours" min="0" max="24">
+                        <select id="tvYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Washing Machine (hours/day)</label>
+                    <div class="dual-input">
+                        <input type="number" id="wm" placeholder="Hours" min="0" max="24">
+                        <select id="wmYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Water Heater (hours/day)</label>
+                    <div class="dual-input">
+                        <input type="number" id="heater" placeholder="Hours" min="0" max="24">
+                        <select id="heaterYear">
+                            <option value="1990">1990–1999</option>
+                            <option value="2000">2000–2009</option>
+                            <option value="2010">2010–2019</option>
+                            <option value="2020" selected>2020–Present</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>EV Charging (kWh/day)</label>
+                    <input type="number" id="evPower" placeholder="e.g., 10" min="0" step="0.1">
+                </div>
+
+                <div class="input-group">
+                    <label>Connection Type</label>
+                    <select id="connectionType">
+                        <option value="single">Single-Phase</option>
+                        <option value="three">Three-Phase</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="showSection('startBox')">Back</button>
+                <button onclick="calculateElectricity(); showSection('fuelBox')">Next: Fuel Consumption →</button>
+            </div>
+        </div>
+
+        <!-- Fuel Consumption Box -->
+        <div class="box" id="fuelBox">
+            <h2> Fuel Consumption</h2>
+            
+            <div class="vehicle-selector">
+                <label>Vehicle Category:</label>
+                <select id="vehicleType">
+                    <option value="">-- Select Category --</option>
+                    <option value="bike">Bike Only</option>
+                    <option value="car">Car Only</option>
+                    <option value="both">Both Bike & Car</option>
+                </select>
+                <button onclick="addFuelRow()">+ Add Vehicle</button>
+            </div>
+
+            <div class="fuel-table">
+                <div class="fuel-header">
+                    <span>Vehicle Type</span>
+                    <span>KM/Day</span>
+                    <span>Mileage (km/L)</span>
+                    <span>Action</span>
+                </div>
+                <div id="fuelRows">
+                    <div class="empty-state">No vehicles added yet. Select a category and click "Add Vehicle".</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="showSection('electricityBox')">← Back</button>
+                <button onclick="calculateFuel(); showSection('waterBox')">Next: Water Usage →</button>
+            </div>
+        </div>
+
+        <!-- Water Usage Box -->
+        <div class="box" id="waterBox">
+            <h2> Water Usage</h2>
+            <div class="section-content">
+                <div class="input-group">
+                    <label>Family Members</label>
+                    <input type="number" id="waterMembers" placeholder="Auto-filled from previous step" readonly>
+                </div>
+
+                <div class="input-group">
+                    <label>Water Source</label>
+                    <select id="waterSource">
+                        <option value="">-- Select Source --</option>
+                        <option value="municipal">Municipal Supply</option>
+                        <option value="borewell">Borewell</option>
+                        <option value="private">Private Supply</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Daily Water Consumption (Liters/day)</label>
+                    <input type="number" id="waterUsed" placeholder="e.g., 500" min="0">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="showSection('fuelBox')">← Back</button>
+                <button onclick="finishCalculation()">Calculate Results</button>
+            </div>
+        </div>
+
+        <!-- Results Box -->
+        <div class="box" id="finishBox">
+            <h2> Your Environmental Impact Report</h2>
+            
+            <canvas id="circleScore" width="250" height="250"></canvas>
+            <div id="sustainability"></div>
+            
+            <div id="summary"></div>
+
+            <div class="breakdown-section">
+                <h3>Electricity Breakdown</h3>
+                <div class="breakdown-grid" id="electricityBreakdownList"></div>
+            </div>
+            
+            <div id="advice"></div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="showSection('startBox')">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let electricityKwhTotal = 0;
+        let totalFuelLitres = 0;
+        let waterUsedLitres = 0;
+        let members = 1;
+        let electricityBreakdown = {};
+
+        // Appliance consumption data (Wh per unit per day)
+        const applianceConsumption = {
+            fans: { 1990: 80, 2000: 70, 2010: 60, 2020: 50 },
+            led: { 1990: 20, 2000: 18, 2010: 15, 2020: 12 },
+            nonled: { 1990: 80, 2000: 70, 2010: 60, 2020: 50 },
+            fridge: { 1990: 300, 2000: 250, 2010: 200, 2020: 150 },
+            ac: { 1990: 2500, 2000: 2000, 2010: 1500, 2020: 1200 },
+            tv: { 1990: 150, 2000: 120, 2010: 100, 2020: 80 },
+            wm: { 1990: 800, 2000: 700, 2010: 500, 2020: 400 },
+            heater: { 1990: 4000, 2000: 3500, 2010: 3000, 2020: 2500 },
+            ev: { 1990: 6000, 2000: 5500, 2010: 5000, 2020: 4500 }
+        };
+
+        // Constants
+        const FUEL_COST = 110; // ₹ per liter
+        const WATER_COST = 0.05; // ₹ per liter
+
+        // Section Navigation
+        function showSection(id) {
+            document.querySelectorAll('.box').forEach(box => {
+                box.style.display = 'none';
+            });
+            document.getElementById(id).style.display = 'block';
+            
+            // Auto-fill water members from electricity members
+            if (id === 'waterBox') {
+                document.getElementById('waterMembers').value = members;
+            }
+        }
+
+        // Calculate Electricity Consumption
+        function calculateElectricity() {
+            members = Number(document.getElementById('members').value) || 1;
+            
+            function getEnergy(countId, yearId, applianceKey) {
+                const count = Number(document.getElementById(countId).value) || 0;
+                const year = Number(document.getElementById(yearId).value);
+                return count * applianceConsumption[applianceKey][year] / 1000; // Convert to kWh
+            }
+
+            electricityBreakdown = {
+                fanEnergy: getEnergy('fans', 'fansYear', 'fans'),
+                ledEnergy: getEnergy('led', 'ledYear', 'led'),
+                nonLedEnergy: getEnergy('nonled', 'nonledYear', 'nonled'),
+                fridgeEnergy: getEnergy('fridge', 'fridgeYear', 'fridge'),
+                acEnergy: getEnergy('ac', 'acYear', 'ac'),
+                tvEnergy: getEnergy('tv', 'tvYear', 'tv'),
+                wmEnergy: getEnergy('wm', 'wmYear', 'wm'),
+                heaterEnergy: getEnergy('heater', 'heaterYear', 'heater'),
+                evEnergy: Number(document.getElementById('evPower').value) || 0
+            };
+
+            electricityKwhTotal = Object.values(electricityBreakdown).reduce((sum, val) => sum + val, 0);
+        }
+
+        // Add Fuel Row
+        function addFuelRow() {
+            const vehicleType = document.getElementById('vehicleType').value;
+            
+            if (!vehicleType) {
+                alert('Please select a vehicle category first');
+                return;
+            }
+
+            const fuelRowsContainer = document.getElementById('fuelRows');
+            
+            // Remove empty state message if it exists
+            const emptyState = fuelRowsContainer.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            let vehicleOptions = '';
+            if (vehicleType === 'bike') {
+                vehicleOptions = '<option>Bike</option>';
+            } else if (vehicleType === 'car') {
+                vehicleOptions = '<option>Car</option>';
+            } else {
+                vehicleOptions = '<option>Bike</option><option>Car</option>';
+            }
+
+            const row = document.createElement('div');
+            row.className = 'fuel-row';
+            row.innerHTML = `
+                <select class="vType">${vehicleOptions}</select>
+                <input type="number" class="km" placeholder="e.g., 20" min="0">
+                <input type="number" class="mileage" placeholder="e.g., 40" min="0.1" step="0.1">
+                <button onclick="this.parentElement.remove(); checkFuelRowsEmpty()">Remove</button>
+            `;
+
+            fuelRowsContainer.appendChild(row);
+        }
+
+        // Check if fuel rows are empty and show message
+        function checkFuelRowsEmpty() {
+            const fuelRowsContainer = document.getElementById('fuelRows');
+            if (fuelRowsContainer.children.length === 0) {
+                fuelRowsContainer.innerHTML = '<div class="empty-state">No vehicles added yet. Select a category and click "Add Vehicle".</div>';
+            }
+        }
+
+        // Calculate Fuel Consumption
+        function calculateFuel() {
+            totalFuelLitres = 0;
+            
+            document.querySelectorAll('.fuel-row').forEach(row => {
+                const km = Number(row.querySelector('.km').value) || 0;
+                const mileage = Number(row.querySelector('.mileage').value) || 0;
+                
+                if (km > 0 && mileage > 0) {
+                    totalFuelLitres += km / mileage;
+                }
+            });
+        }
+
+        // Calculate Electricity Cost Based on Slab System
+        function calculateElectricityCost(units) {
+            const connectionType = document.getElementById('connectionType').value;
+            
+            let slabs = connectionType === 'single' 
+                ? [
+                    { limit: 100, rate: 0 },
+                    { limit: 200, rate: 2.35 },
+                    { limit: 400, rate: 4.7 },
+                    { limit: 500, rate: 6.3 },
+                    { limit: 600, rate: 8.4 },
+                    { limit: 800, rate: 9.45 },
+                    { limit: 1000, rate: 10.5 },
+                    { limit: Infinity, rate: 11.55 }
+                ]
+                : [
+                    { limit: 100, rate: 0 },
+                    { limit: 200, rate: 3.15 },
+                    { limit: 400, rate: 5.8 },
+                    { limit: 500, rate: 7.5 },
+                    { limit: 600, rate: 9.7 },
+                    { limit: 800, rate: 10.8 },
+                    { limit: 1000, rate: 12 },
+                    { limit: Infinity, rate: 13.15 }
+                ];
+
+            let cost = 0;
+            let remaining = units;
+            let prevLimit = 0;
+
+            for (let slab of slabs) {
+                if (remaining <= 0) break;
+                
+                const slabUnits = Math.min(remaining, slab.limit - prevLimit);
+                cost += slabUnits * slab.rate;
+                remaining -= slabUnits;
+                prevLimit = slab.limit;
+            }
+
+            return cost;
+        }
+
+        // Final Calculation and Display Results
+        function finishCalculation() {
+            waterUsedLitres = Number(document.getElementById('waterUsed').value) || 0;
+
+            // Carbon emissions calculations (kg CO2 per day)
+            const fuelCO2 = totalFuelLitres * 2.31;
+            const eleCO2 = electricityKwhTotal * 0.85;
+            const waterCO2 = waterUsedLitres * 0.0003;
+            const totalCO2 = fuelCO2 + eleCO2 + waterCO2;
+            const perPersonCO2 = totalCO2 / members;
+
+            // Sustainability score (0-100)
+            const score = Math.max(0, 100 - totalCO2 * 3);
+
+            // Cost calculations
+            const monthlyElecUnits = electricityKwhTotal * 30;
+            const electricityCost = calculateElectricityCost(monthlyElecUnits);
+            const fuelCost = totalFuelLitres * FUEL_COST;
+            const waterCost = waterUsedLitres * WATER_COST;
+            const totalDailyCost = (electricityCost / 30) + fuelCost + waterCost;
+            const totalMonthlyCost = electricityCost + (fuelCost * 30) + (waterCost * 30);
+
+            // Display Summary
+            document.getElementById('summary').innerHTML = `
+                <p><b>Daily Usage:</b><br>
+                Electricity: ${electricityKwhTotal.toFixed(2)} kWh | 
+                Fuel: ${totalFuelLitres.toFixed(2)} L | 
+                Water: ${waterUsedLitres.toFixed(0)} L</p>
+                
+                <p><b>Monthly Usage:</b><br>
+                Electricity: ${monthlyElecUnits.toFixed(2)} kWh | 
+                Fuel: ${(totalFuelLitres * 30).toFixed(2)} L | 
+                Water: ${(waterUsedLitres * 30).toFixed(0)} L</p>
+                
+                <p><b>Daily Cost:</b> ₹${totalDailyCost.toFixed(2)}<br>
+                <small>Electricity: ₹${(electricityCost / 30).toFixed(2)} | 
+                Fuel: ₹${fuelCost.toFixed(2)} | 
+                Water: ₹${waterCost.toFixed(2)}</small></p>
+                
+                <p><b>Monthly Cost:</b> ₹${totalMonthlyCost.toFixed(2)}<br>
+                <small>Electricity: ₹${electricityCost.toFixed(2)} | 
+                Fuel: ₹${(fuelCost * 30).toFixed(2)} | 
+                Water: ₹${(waterCost * 30).toFixed(2)}</small></p>
+                
+                <p><b>Carbon Footprint:</b><br>
+                Total: ${totalCO2.toFixed(2)} kg CO₂/day<br>
+                Per Person: ${perPersonCO2.toFixed(2)} kg CO₂/day</p>
+            `;
+
+            // Display Electricity Breakdown
+            const breakdownHTML = `
+                <div class="breakdown-item"><span>Fans:</span> <span class="value">${electricityBreakdown.fanEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>LED Lights:</span> <span class="value">${electricityBreakdown.ledEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Non-LED Lights:</span> <span class="value">${electricityBreakdown.nonLedEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Refrigerator:</span> <span class="value">${electricityBreakdown.fridgeEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Air Conditioner:</span> <span class="value">${electricityBreakdown.acEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Television:</span> <span class="value">${electricityBreakdown.tvEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Washing Machine:</span> <span class="value">${electricityBreakdown.wmEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>Water Heater:</span> <span class="value">${electricityBreakdown.heaterEnergy.toFixed(2)} kWh/day</span></div>
+                <div class="breakdown-item"><span>EV Charging:</span> <span class="value">${electricityBreakdown.evEnergy.toFixed(2)} kWh/day</span></div>
+            `;
+            document.getElementById('electricityBreakdownList').innerHTML = breakdownHTML;
+
+            // Generate Advice
+            let adviceList = [];
+            if (score <= 33) {
+                adviceList = [
+                    "Switch to LED lights and energy-efficient appliances",
+                    "Turn off unused devices and unplug chargers",
+                    "Use public transport, walk, or cycle for short distances",
+                    "Fix water leaks promptly and take shorter showers",
+                    "Avoid leaving taps running while brushing teeth or washing dishes",
+                    "Reduce food waste by meal planning and proper storage"
+                ];
+            } else if (score <= 66) {
+                adviceList = [
+                    "Unplug devices when not in use to avoid phantom energy consumption",
+                    "Use timers and smart plugs for better energy management",
+                    "Consider carpooling and optimize driving routes",
+                    "Collect and reuse greywater for plants and cleaning",
+                    "Improve home insulation to reduce heating/cooling needs",
+                    "Start composting kitchen waste to reduce landfill emissions"
+                ];
+            } else {
+                adviceList = [
+                    "Maintain your sustainable habits and inspire others",
+                    "Consider investing in solar panels or renewable energy",
+                    "Plant trees and maintain a home garden to offset carbon",
+                    "Educate your community about sustainable practices",
+                    "Use smart meters to track and optimize energy usage",
+                    "Choose eco-friendly and locally sourced products"
+                ];
+            }
+
+            document.getElementById('advice').innerHTML = 
+                '<b> Personalized Sustainability Tips:</b><ul><li>' + 
+                adviceList.join('</li><li>') + 
+                '</li></ul>';
+
+            // Show results
+            showSection('finishBox');
+            drawCircleScore(score);
+        }
+
+        // Draw Circular Score Visualization
+        function drawCircleScore(percentage) {
+            const canvas = document.getElementById('circleScore');
+            const ctx = canvas.getContext('2d');
+            const centerX = 125;
+            const centerY = 125;
+            const radius = 100;
+            
+            ctx.clearRect(0, 0, 250, 250);
+
+            // Background circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 20;
+            ctx.stroke();
+
+            // Determine color and status based on score
+            let color, status;
+            if (percentage > 66) {
+                color = '#10b981'; // Green
+                status = 'Excellent';
+            } else if (percentage > 33) {
+                color = '#f59e0b'; // Amber
+                status = 'Moderate';
+            } else {
+                color = '#ef4444'; // Red
+                status = 'Needs Improvement';
+            }
+
+            // Progress arc
+            ctx.beginPath();
+            ctx.arc(
+                centerX, 
+                centerY, 
+                radius, 
+                -Math.PI / 2, 
+                (percentage / 100) * 2 * Math.PI - Math.PI / 2
+            );
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 20;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Percentage text
+            ctx.font = 'bold 36px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#1f2937';
+            ctx.fillText(Math.round(percentage) + '%', centerX, centerY);
+
+            // Status text
+            ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText('Sustainability Score', centerX, centerY + 30);
+
+            // Update sustainability status
+            document.getElementById('sustainability').innerHTML = 
+                `Your Impact: <span style="color: ${color}">${status}</span>`;
+        }
+
+        // Initialize
+        showSection('startBox');
+    </script>
+</body>
+</html>
